@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 meses · Aleh</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --c1: #E2CEF3;
+    --c2: #CCAAE6;
+    --c3: #A788DC;
+    --c4: #9673D2;
+    --c5: #7D45C6;
+    --c6: #7E42AC;
+    --c7: #6B297C;
+    --c8: #4F1176;
+    --c9: #3B165C;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--c1);
+    color: var(--c9);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .bg {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 10% 10%, rgba(204,170,230,0.5) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 90%, rgba(167,136,220,0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(226,206,243,0.6) 0%, transparent 70%),
+      var(--c1);
+    z-index: 0;
+  }
+
+  canvas#particles {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .flower-topleft {
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    width: 200px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.88;
+  }
+
+  .flower-bottomright {
+    position: fixed;
+    bottom: 0px;
+    right: 0px;
+    width: 190px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.88;
+  }
+
+  .page {
+    position: relative;
+    z-index: 2;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  .intro {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 0;
+    opacity: 0;
+    animation: fadeUp 1.4s ease forwards 0.3s;
+  }
+
+  .intro-label {
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--c5);
+    margin-bottom: 24px;
+  }
+
+  .intro-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(80px, 20vw, 130px);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1;
+    color: var(--c8);
+    letter-spacing: -2px;
+    margin-bottom: 14px;
+  }
+
+  .intro-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(15px, 3.8vw, 19px);
+    font-style: italic;
+    color: var(--c5);
+    margin-bottom: 56px;
+  }
+
+  .counter-wrap {
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(125,69,198,0.2);
+    border-radius: 18px;
+    padding: 28px 32px 24px;
+    width: 100%;
+    max-width: 370px;
+    backdrop-filter: blur(16px);
+  }
+
+  .counter-label {
+    font-size: 9px;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--c5);
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pulse-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--c5);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  .counter-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    align-items: end;
+  }
+
+  .counter-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .counter-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(24px, 7vw, 38px);
+    font-weight: 300;
+    color: var(--c8);
+    line-height: 1;
+  }
+
+  .counter-tag {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--c5);
+  }
+
+  .counter-sep {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(20px, 5vw, 28px);
+    color: var(--c3);
+    text-align: center;
+    padding-bottom: 14px;
+    line-height: 1;
+  }
+
+  .line {
+    width: 1px;
+    height: 72px;
+    background: linear-gradient(to bottom, transparent, var(--c4), transparent);
+    margin: 0 auto;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1.8s;
+  }
+
+  .block {
+    padding: 72px 0;
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .block.visible { opacity: 1; transform: translateY(0); }
+
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .eyebrow-1 { color: var(--c4); }
+  .eyebrow-2 { color: var(--c5); }
+  .eyebrow-3 { color: var(--c6); }
+  .eyebrow-4 { color: var(--c5); }
+  .eyebrow-5 { color: var(--c7); }
+  .eyebrow-6 { color: var(--c4); }
+  .eyebrow-7 { color: var(--c6); }
+
+  .block-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(21px, 5.2vw, 28px);
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--c9);
+  }
+
+  .block-text em { font-style: italic; color: var(--c6); }
+  .block-text strong { font-weight: 400; color: var(--c7); }
+
+  .highlight {
+    padding: 64px 0;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .highlight.visible { opacity: 1; transform: translateY(0); }
+
+  .highlight-bar {
+    width: 32px;
+    height: 1px;
+    background: var(--c4);
+    margin: 0 auto 28px;
+  }
+
+  .highlight-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(24px, 6.5vw, 38px);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--c7);
+  }
+
+  .final {
+    padding: 90px 0 110px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .final.visible { opacity: 1; transform: translateY(0); }
+
+  .final-from {
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--c5);
+    margin-bottom: 22px;
+  }
+
+  .final-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 13vw, 88px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--c8);
+    line-height: 1;
+    margin-bottom: 28px;
+  }
+
+  .final-date {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: var(--c5);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.3; transform: scale(0.6); }
+  }
+
+  @media (max-width: 380px) {
+    .counter-wrap { padding: 22px 16px 18px; }
+    .counter-num { font-size: 22px; }
+    .counter-tag { font-size: 7px; }
+    .flower-topleft { width: 130px; }
+    .flower-bottomright { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<canvas id="particles"></canvas>
+
+<img class="flower-topleft" src="2701.png" alt="">
+<img class="flower-bottomright" src="2702.png" alt="">
+
+<div class="page">
+
+  <section class="intro">
+    <p class="intro-label">para você</p>
+    <h1 class="intro-name">Aleh</h1>
+    <p class="intro-sub">cinco meses de tudo que eu nunca soube que precisava</p>
+
+    <div class="counter-wrap">
+      <p class="counter-label">
+        <span class="pulse-dot"></span>
+        juntos há exatamente(nao tão exato assim porque nao lembro o minuto)
+      </p>
+      <div class="counter-grid">
+        <div class="counter-unit">
+          <span class="counter-num" id="c-months">00</span>
+          <span class="counter-tag">meses</span>
+        </div>
+        <div class="counter-sep">·</div>
+        <div class="counter-unit">
+          <span class="counter-num" id="c-days">00</span>
+          <span class="counter-tag">dias</span>
+        </div>
+        <div class="counter-sep">·</div>
+        <div class="counter-unit">
+          <span class="counter-num" id="c-hours">00</span>
+          <span class="counter-tag">horas</span>
+        </div>
+      </div>
+      <div class="counter-grid" style="margin-top:14px;">
+        <div class="counter-unit" style="grid-column:1/3;">
+          <span class="counter-num" id="c-mins">00</span>
+          <span class="counter-tag">minutos</span>
+        </div>
+        <div class="counter-sep" style="padding-bottom:14px;">·</div>
+        <div class="counter-unit" style="grid-column:4/6;">
+          <span class="counter-num" id="c-secs">00</span>
+          <span class="counter-tag">segundos</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="line"></div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-1">o que eu sei</p>
+    <p class="block-text">
+      Eu não sei como você faz isso. Como você consegue estar a quilômetros de distância e mesmo assim ser a parte mais próxima de tudo que eu sinto. Você virou <em>hábito, refúgio e novidade</em> ao mesmo tempo, e isso, Aleh, não é pouca coisa.
+    </p>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-bar"></div>
+    <p class="highlight-text">Você é o tipo de pessoa que muda o que a gente acha que merece.</p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-2">o que eu vejo em você</p>
+    <p class="block-text">
+      Tem uma coisa em você que me impressiona todo dia: a forma como você existe. A forma como você pensa, como você reage, como você cuida, <em>sem fazer alarde nenhum</em>. Você não precisa se anunciar. Quando você aparece, já dá pra sentir.
+    </p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-3">sobre a distância</p>
+    <p class="block-text">
+      A gente se encontra numa tela. E ainda assim <strong>eu nunca me senti tão perto de alguém</strong>. Isso me diz tudo que eu preciso saber sobre o que você representa. A distância existe, mas ela não define o que a gente construiu, nem o tamanho do que eu sinto.
+    </p>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-bar"></div>
+    <p class="highlight-text">Cinco meses com você valem mais do que anos com qualquer outra pessoa do mundo.</p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-4">o que eu quero que você saiba</p>
+    <p class="block-text">
+      Eu quero que você saiba que quando eu escrevo pra você, é real. Que quando falo que tô bem ao seu lado, mesmo que esse lado seja virtual, <em>é a coisa mais verdadeira que eu digo no dia</em>. Você me faz querer ser mais, não por obrigação, mas porque me inspira só de existir.
+    </p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-6">o que a gente construiu</p>
+    <p class="block-text">
+      Em cinco meses a gente construiu algo que muita gente não constrói em anos. Conversas que foram até o amanhecer, silêncios que não precisaram de explicação, <em>risadas que eu ainda carrego comigo</em>. Cada momento com você ficou gravado em mim de um jeito que o tempo não apaga.
+    </p>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-bar"></div>
+    <p class="highlight-text">Com você aprendi que amar de verdade é escolher todos os dias, mesmo quando é difícil.</p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-7">sobre os nossos dias</p>
+    <p class="block-text">
+      Tem dias que eu acordo e a primeira coisa que penso é em você. No que você vai falar, no que você tá sentindo, <strong>se você tá bem</strong>. Isso não é rotina, Aleh. Isso é você tendo virado parte do jeito que eu respiro. E eu não trocaria isso por nada.
+    </p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-6">o que eu guardo de você</p>
+    <p class="block-text">
+      Eu guardo a forma como você fala quando tá animada com algo. Guardo o jeito que você me escuta, de verdade, sem pressa. Guardo cada detalhe que você compartilhou comigo como se fossem presentes, porque <em>pra mim foram exatamente isso</em>. Você me deu partes suas que eu cuido com muito cuidado.
+    </p>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-bar"></div>
+    <p class="highlight-text">Você entrou na minha vida de um jeito que eu não soube explicar, mas soube sentir desde o primeiro dia.</p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-7">o que mudou em mim</p>
+    <p class="block-text">
+      Desde que você chegou, eu presto mais atenção nas coisas. Nas pequenas, nas que passariam batido. <strong>Você me ensinou a valorizar o que tá na frente dos olhos</strong>, mesmo quando o que eu mais quero ainda tá longe. Você mudou o meu olhar sem nem perceber que fazia isso.
+    </p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-1">sobre te esperar</p>
+    <p class="block-text">
+      Tem uma coisa boa em esperar por você: é que quando você aparece, <em>tudo fica mais leve</em>. A espera vale. Cada mensagem, cada momento que a gente encontra no meio das nossas rotinas diferentes. Eu escolho esperar porque o que vem depois é você, e você vale qualquer espera.
+    </p>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-bar"></div>
+    <p class="highlight-text">Eu não preciso de muito. Preciso de você do jeito que você é, inteira, do seu tempo e do seu jeito.</p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-3">o que eu imagino</p>
+    <p class="block-text">
+      Tem dias que eu fico imaginando como vai ser quando a distância for só uma lembrança. Quando eu puder estar do seu lado de verdade, sem tela, sem fuso. <em>Esse dia vai chegar</em>, e quando chegar eu quero que você saiba que eu pensei nele muitas vezes, com muito carinho, com muita esperança.
+    </p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow eyebrow-5">minha declaração</p>
+    <p class="block-text">
+      Aleh, eu te amo. Do jeito que eu sei amar: <em>intenso, implicando, de verdade</em>. Com toda a distância que existe entre a gente e todos os dias que ainda vêm pela frente. Hoje são cinco meses, e eu comemoraria cada segundo se pudesse, porque cada um deles foi contigo.
+    </p>
+  </div>
+
+  <div class="final">
+    <p class="final-from">com todo o amor que eu tenho</p>
+    <p class="final-name">Erick</p>
+    <p class="final-date"><em>FELIZ 5 MESES BBZINHA LINDA♥︎♥︎♥︎♥︎♥︎♥︎</em></p>
+  </div>
+
+</div>
+
+<script>
+function updateCounter() {
+  const start = new Date(2026, 0, 19, 0, 0, 0);
+  const now = new Date();
+
+  let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+  if (now.getDate() < start.getDate()) months--;
+
+  const lastAnniv = new Date(start);
+  lastAnniv.setMonth(start.getMonth() + months);
+
+  const diffMs = now - lastAnniv;
+  const totalSecs  = Math.floor(diffMs / 1000);
+  const totalMins  = Math.floor(totalSecs / 60);
+  const totalHours = Math.floor(totalMins / 60);
+  const totalDays  = Math.floor(totalHours / 24);
+
+  const remHrs  = totalHours % 24;
+  const remMins = totalMins % 60;
+  const remSecs = totalSecs % 60;
+
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('c-months').textContent = pad(months);
+  document.getElementById('c-days').textContent   = pad(totalDays);
+  document.getElementById('c-hours').textContent  = pad(remHrs);
+  document.getElementById('c-mins').textContent   = pad(remMins);
+  document.getElementById('c-secs').textContent   = pad(remSecs);
+}
+
+updateCounter();
+setInterval(updateCounter, 1000);
+
+const reveals = document.querySelectorAll('.block, .highlight, .final');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => obs.observe(el));
+
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H;
+const COLORS = ['#CCAAE6','#A788DC','#9673D2','#7D45C6','#7E42AC','#6B297C'];
+let pts = [];
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function mkP() {
+  return {
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 1.8 + 0.5,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    vx: (Math.random() - 0.5) * 0.18,
+    vy: -(Math.random() * 0.22 + 0.07),
+    alpha: Math.random() * 0.35 + 0.08,
+    life: Math.random() * 220 + 100,
+    age: Math.floor(Math.random() * 100)
+  };
+}
+
+for (let i = 0; i < 80; i++) pts.push(mkP());
+
+(function loop() {
+  ctx.clearRect(0, 0, W, H);
+  pts.forEach((p, i) => {
+    p.x += p.vx; p.y += p.vy; p.age++;
+    const f = p.age < 30 ? p.age/30 : p.age > p.life-30 ? (p.life-p.age)/30 : 1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha * f;
+    ctx.fill();
+    if (p.age >= p.life) pts[i] = mkP();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
